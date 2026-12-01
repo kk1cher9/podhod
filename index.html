@@ -117,6 +117,10 @@ input[type=time]{display:block;margin:34px auto 18px;font:600 48px Unbounded,san
 /* упражнение */
 .stage{position:relative;border-radius:24px;background:var(--soft);overflow:hidden}
 .stage svg{display:block;width:100%;height:auto}
+.photo{position:relative;aspect-ratio:4/3}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo img.b{animation:phx 2.8s ease-in-out infinite}@keyframes phx{0%,12%{opacity:0}38%,62%{opacity:1}88%,100%{opacity:0}}
+.stage.paused .photo img.b{animation-play-state:paused}.stage .phsw{display:none}.stage.hasph .phsw{display:block;position:absolute;left:10px;bottom:10px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);font-size:13px;font-weight:600}
+.stage.hasph:not(.showsvg) svg{display:none}.stage.hasph.showsvg .photo{display:none}
 .play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:16px}
 .mus{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .mu{padding:4px 10px;border-radius:999px;background:var(--soft);font-size:14px}.mu.p{background:#e8322b;color:#fff}
@@ -371,7 +375,7 @@ latpull:[['upback'],['bi','delt']],pullup:[['upback'],['bi','delt']],row:[['upba
 ohp:[['delt'],['tri','abs']],dbpress:[['delt'],['tri']],lateral:[['delt'],['upback']],facepull:[['delt'],['upback']],
 curl:[['bi'],['fore']],hammer:[['bi','fore']],barcurl:[['bi'],['fore']],pushdown:[['tri']],french:[['tri']],
 calf:[['calf']],seatcalf:[['calf']],plank:[['abs'],['delt','glute']],crunch:[['abs']],legraise:[['abs'],['quad']]};
-for(const k in EX)EX[k].hl=HLM[k];
+for(const k in EX)EX[k].hl=HLM[k];EX.squat.img=['ex/squat_a.webp','ex/squat_b.webp'];
 const ALTS=id=>Object.keys(EX).filter(k=>EX[k].g===EX[id].g);
 const T={
 fA:['Всё тело A',['squat','bench','latpull','lateral','plank']],
@@ -621,8 +625,11 @@ function renderEx(id){const e=EX[id];if(!e){location.hash='program';return}const
   <div class="card"><h3>Частые ошибки</h3><ul class="bad">${e.er.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   <div class="card" style="background:var(--accs);border-color:transparent"><h3>Для лучшей нагрузки</h3><p style="margin:6px 0 0">${e.tip}</p></div></div>`;
   const a=animate($('anim'),id),pb=$('play');
+  if(e.img){const st=document.querySelector('.stage'),ph=document.createElement('div');ph.className='photo';ph.innerHTML=`<img src="${e.img[0]}" alt=""><img class="b" src="${e.img[1]}" alt="">`;
+    let n=0;const ok=()=>{if(++n===2){st.insertBefore(ph,st.firstChild);st.classList.add('hasph')}};ph.querySelectorAll('img').forEach(i=>{i.onload=ok;i.onerror=()=>{}});
+    const t=document.createElement('button');t.className='phsw';t.textContent='Схема';t.onclick=()=>{st.classList.toggle('showsvg');t.textContent=st.classList.contains('showsvg')?'Фото':'Схема'};st.appendChild(t)}
   if(reduce){pb.textContent='▶';pb.setAttribute('aria-label','Запустить')}
-  pb.onclick=()=>{const p=a.toggle();pb.textContent=p?'▶':'❚❚';pb.setAttribute('aria-label',p?'Запустить':'Пауза')};
+  pb.onclick=()=>{const p=a.toggle();document.querySelector('.stage').classList.toggle('paused',p);pb.textContent=p?'▶':'❚❚';pb.setAttribute('aria-label',p?'Запустить':'Пауза')};
   if(slotOk)$('swx').onclick=()=>openSwap(curSlot[0],curSlot[1]);
   drawW(id,false);
 }
