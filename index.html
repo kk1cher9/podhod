@@ -117,6 +117,7 @@ input[type=time]{display:block;margin:34px auto 18px;font:600 48px Unbounded,san
 /* упражнение */
 .stage{position:relative;border-radius:24px;background:var(--soft);overflow:hidden}
 .stage svg{display:block;width:100%;height:auto}
+.thw{position:relative;display:block;width:64px;height:48px}.thw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px}
 .photo{position:relative;aspect-ratio:4/3}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .photo img.b{animation:phx 2.8s ease-in-out infinite}@keyframes phx{0%,12%{opacity:0}38%,62%{opacity:1}88%,100%{opacity:0}}
 .stage.paused .photo img.b{animation-play-state:paused}.stage .phsw{display:none}.stage.hasph .phsw{display:block;position:absolute;left:10px;bottom:10px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);font-size:13px;font-weight:600}
@@ -321,7 +322,7 @@ function vbOf(P){if(P.vb)return P.vb;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const
 function draw(P,J,hl,glow=.9,uid='a'){const eq=P.eq.map(([t,j,o={}])=>EQ[t](J[j][0]+(o.ox||0),J[j][1]+(o.oy||0),o));
   const bk=i=>P.eq[i][0]==='cab'||P.eq[i][0]==='plate'||P.eq[i][0]==='hb'||(P.eq[i][2]||{}).back,cab=eq.filter((_,i)=>bk(i)).join(''),rest=eq.filter((_,i)=>!bk(i)).join('');
   return `<line x1="-200" y1="86" x2="320" y2="86" stroke="var(--line)" stroke-width="2"/>${P.bg||''}${cab}${body(P,J,hl,glow,uid)}${rest}`}
-const pic=id=>{const P=POSE[EX[id].pose];return `<svg viewBox="${vbOf(P)}" aria-hidden="true">${draw(P,P.a,EX[id].hl,.9,'p'+(UID++))}</svg>`};
+const pic=id=>{const P=POSE[EX[id].pose];return `<span class="thw"><svg viewBox="${vbOf(P)}" aria-hidden="true">${draw(P,P.a,EX[id].hl,.9,'p'+(UID++))}</svg><img src="${EX[id].img[0]}" alt="" loading="lazy" onerror="this.remove()"></span>`};
 const lerp=(A,B,t)=>{const J={};for(const k in A)J[k]=[A[k][0]+(B[k][0]-A[k][0])*t,A[k][1]+(B[k][1]-A[k][1])*t];return J};
 let anim=null;
 function animate(svg,id){stopAnim();const P=POSE[EX[id].pose];svg.setAttribute('viewBox',vbOf(P));const hl=EX[id].hl,T0=performance.now(),D=2800;let paused=reduce;
@@ -375,7 +376,7 @@ latpull:[['upback'],['bi','delt']],pullup:[['upback'],['bi','delt']],row:[['upba
 ohp:[['delt'],['tri','abs']],dbpress:[['delt'],['tri']],lateral:[['delt'],['upback']],facepull:[['delt'],['upback']],
 curl:[['bi'],['fore']],hammer:[['bi','fore']],barcurl:[['bi'],['fore']],pushdown:[['tri']],french:[['tri']],
 calf:[['calf']],seatcalf:[['calf']],plank:[['abs'],['delt','glute']],crunch:[['abs']],legraise:[['abs'],['quad']]};
-for(const k in EX)EX[k].hl=HLM[k];EX.squat.img=['ex/squat_a.webp','ex/squat_b.webp'];
+for(const k in EX)EX[k].hl=HLM[k];for(const k in EX)EX[k].img=[`ex/${k}_a.webp`,`ex/${k}_b.webp`];
 const ALTS=id=>Object.keys(EX).filter(k=>EX[k].g===EX[id].g);
 const T={
 fA:['Всё тело A',['squat','bench','latpull','lateral','plank']],
@@ -617,7 +618,7 @@ function renderEx(id){const e=EX[id];if(!e){location.hash='program';return}const
   scr.innerHTML=`<div class="stage"><svg id="anim" viewBox="0 -4 120 94" role="img" aria-label="Анимация: ${e.n}"></svg><button class="play" id="play" aria-label="Пауза">❚❚</button></div>
   <h1 style="margin-top:16px">${e.n}</h1>
   <div class="mus">${e.m.map(m=>`<span class="mu p">${m}</span>`).join('')}${e.m2.map(m=>`<span class="mu">${m}</span>`).join('')}</div>
-  <p class="note" style="margin:-4px 0 0">Красным — что качает, бледно-красным и серым — что помогает.</p>
+  <p class="note" style="margin:-4px 0 0">${id==='squat'?'Кадры сгенерированы ИИ.':'Фото: открытая база free-exercise-db.'} Красным — что качает, бледно-красным и серым — что помогает.</p>
   <div class="big"><div><b>${s.sets}</b><span>подхода</span></div><div><b>${s.reps}</b><span>${e.hold?'удержание':'повторений'}</span></div><div><b>${s.rest}</b><span>отдых</span></div></div>
   <div id="wcard"></div>
   ${slotOk?`<button class="btn ghost sbtn" id="swx">${SWAPI} Сменить упражнение</button>`:''}
