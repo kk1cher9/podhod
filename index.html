@@ -618,7 +618,7 @@ function renderEx(id){const e=EX[id];if(!e){location.hash='program';return}const
   scr.innerHTML=`<div class="stage"><svg id="anim" viewBox="0 -4 120 94" role="img" aria-label="Анимация: ${e.n}"></svg><button class="play" id="play" aria-label="Пауза">❚❚</button></div>
   <h1 style="margin-top:16px">${e.n}</h1>
   <div class="mus">${e.m.map(m=>`<span class="mu p">${m}</span>`).join('')}${e.m2.map(m=>`<span class="mu">${m}</span>`).join('')}</div>
-  <p class="note" style="margin:-4px 0 0">${id==='squat'?'Кадры сгенерированы ИИ.':'Фото: открытая база free-exercise-db.'} Красным — что качает, бледно-красным и серым — что помогает.</p>
+  <p class="note" style="margin:-4px 0 0">${id==='squat'?'Кадры сгенерированы ИИ.':'Фото: открытая база free-exercise-db, фон и подсветку мышц сделала нейросеть.'} Красным — что качает, бледно-красным и серым — что помогает.</p>
   <div class="big"><div><b>${s.sets}</b><span>подхода</span></div><div><b>${s.reps}</b><span>${e.hold?'удержание':'повторений'}</span></div><div><b>${s.rest}</b><span>отдых</span></div></div>
   <div id="wcard"></div>
   ${slotOk?`<button class="btn ghost sbtn" id="swx">${SWAPI} Сменить упражнение</button>`:''}
