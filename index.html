@@ -851,6 +851,6 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.prev
 route();if(S.profile)setTimeout(checkMissed,900);
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
 </body>
 </html>
