@@ -1,5 +1,5 @@
 // Подход: хранит файлы приложения, чтобы оно открывалось и без интернета
-const CACHE = 'podhod-v11';
+const CACHE = 'podhod-v12';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 
 // Сначала сеть (чтобы обновления приходили сразу), без сети — из кэша
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(r => {
       const copy = r.clone();

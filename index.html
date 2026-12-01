@@ -165,6 +165,7 @@ table.hb{border-collapse:separate;border-spacing:0 6px;width:100%}
 .msg.g .bub{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg.u{margin-left:auto}.msg.u .bub{background:var(--acc);color:#fff;border-bottom-right-radius:6px}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips2 .chip{min-height:38px;padding:6px 12px;font-size:14px}
+.typing span{animation:blink 1.2s infinite both}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
 .cin{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 50px;gap:8px;padding:8px 0 2px;background:var(--bg)}
 .cin input{min-height:50px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px;font-size:16px;color:var(--ink)}
 .cin .btn{min-height:50px;padding:0;font-size:20px}
@@ -393,7 +394,13 @@ aLo:['Ноги и пресс',['squat','rdl','legext','legcurl','calf','legraise
 aLA:['Ноги B и руки',['legpress','rdl','lateral','barcurl','french','calf']],
 aPush:['Жим: верх груди и дельты',['incline','dbpress','lateral','cross','dips','pushdown']],
 aPull:['Тяга: ширина спины',['pullup','latpull','dbrow','facepull','curl','hammer']]});
-const SPLIT={2:{d:[0,3],t:['fA','fB'],n:'всё тело'},3:{d:[0,2,4],t:['fA','fB','fC'],n:'всё тело A/B/C'},4:{d:[0,1,3,4],t:['up','lo','up2','lo2'],n:'верх / низ'},5:{d:[0,1,2,4,5],t:['push','pull','legs','up','lo'],n:'жим / тяга / ноги + верх / низ'},6:{d:[0,1,2,3,4,5],t:['push','pull','legs','push','pull','legs'],n:'жим / тяга / ноги ×2'}};
+Object.assign(T,{
+pUp:['Верх: жим + тяга',['bench','row','ohp','latpull','curl','pushdown']],pLo:['Ноги и пресс',['squat','rdl','legpress','legcurl','calf','plank']],
+cTri:['Грудь и трицепс',['bench','incline','cross','dips','pushdown']],bBi:['Спина и бицепс',['pullup','row','latpull','curl','hammer']],sAbs:['Плечи и пресс',['ohp','lateral','facepull','dbpress','legraise','crunch']],
+bChest:['Грудь',['bench','incline','dbbench','cross','dips']],bBack:['Спина',['deadlift','pullup','row','latpull','cablerow']],bSh:['Плечи',['ohp','dbpress','lateral','facepull','legraise']],bArm:['Руки',['barcurl','french','hammer','pushdown','curl']],
+bQuad:['Ноги: квадрицепс',['squat','legpress','legext','lunge','calf']],bHam:['Ноги: задняя поверхность и пресс',['rdl','legcurl','hipthrust','seatcalf','legraise']]});
+T.push[0]='Push: грудь, плечи, трицепс';T.pull[0]='Pull: спина, бицепс';T.legs[0]='Legs: ноги и пресс';
+const SPLIT={2:{d:[0,3],t:['pUp','pLo'],n:'верх / низ'},3:{d:[0,2,4],t:['push','pull','legs'],n:'push / pull / legs'},4:{d:[0,1,3,4],t:['cTri','bBi','legs','sAbs'],n:'грудь+трицепс / спина+бицепс / ноги / плечи'},5:{d:[0,1,2,4,5],t:['bChest','bBack','legs','bSh','bArm'],n:'грудь / спина / ноги / плечи / руки'},6:{d:[0,1,2,3,4,5],t:['bChest','bBack','bQuad','bSh','bArm','bHam'],n:'грудь / спина / квадрицепс / плечи / руки / задняя поверхность'}};
 const SCH={strength:[[5,'3–5','3 мин'],[3,'6–8','2 мин']],mass:[[4,'6–10','2 мин'],[3,'10–12','90 с']],aesth:[[3,'6–10','2 мин'],[3,'10–15','60–90 с']],shape:[[3,'10–12','90 с'],[3,'12–15','60 с']],fat:[[3,'12–15','60 с'],[3,'15–20','45 с']]};
 const GOALN={aesth:'Эстетика',strength:'Сила',mass:'Масса',shape:'Форма',fat:'Похудение'};
 const PRI=new Set(['lateral','incline','pullup','latpull']);
@@ -724,6 +731,17 @@ function nums(){const p=S.profile,bmi=p.weight/((p.height/100)**2),bmr=10*p.weig
   return {kcal:Math.round((bmr*act+adj)/10)*10,prot:Math.round(p.weight*(p.goal==='fat'?2:1.8)),water:(p.weight*.033).toFixed(1).replace('.',',')}}
 function dayTxt(d,label){const tp=tplFor(d);if(!tp)return `${label} по плану отдых. Восстановление — тоже часть прогресса: сон, белок, прогулка.`;
   const i=plannedIdx(d);return `${label} — «${T[tp][0]}» в ${S.profile.time}:\n`+T[tp][1].map((_,j)=>{const id=exAt(i,j),s=scheme(id,tp),w=workW(id,tp);return `• ${EX[id].n} — ${s.sets}×${s.reps}${w?', '+w.txt:''}`}).join('\n')}
+let aiBusy=false,aiNext=0;
+function aiSys(){const p=S.profile,n=nums(),tp=tplFor(today());
+  return `Ты Гирик — весёлая гиря-маскот, простой фитнес-тренер в приложении «Подход». Отвечай по-русски, коротко (2–5 предложений), дружелюбно, без markdown. Пользователь: ${p.sex==='f'?'женщина':'мужчина'}, ${p.age} лет, ${p.height} см, ${p.weight} кг, цель «${GOALN[p.goal]}», ${p.days} тренировки в неделю, опыт: ${p.level==='new'?'новичок':'тренируется'}. Норма: ~${n.kcal} ккал, ${n.prot} г белка. Сегодня: ${tp?T[tp][0]+' — '+T[tp][1].map(i=>EX[i].n).join(', '):'день отдыха'}. Не ставь диагнозов: при острой боли, боли в суставе или травме советуй прекратить и обратиться к врачу. Не советуй препараты и стероиды. Если вопрос не про спорт, здоровье или питание — шутливо верни разговор к тренировкам.`}
+async function aiAnswer(q){const wait=aiNext-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,Math.min(wait,16000)));aiNext=Date.now()+15500;
+  const hist=(S.chat||[]).slice(-7,-1).map(m=>({role:m.f==='u'?'user':'assistant',content:m.t}));
+  const clean=t=>{t=String(t||'').split('\n').filter(l=>!/pollinations|sponsor|🌸|ad\b/i.test(l)).join('\n').replace(/[*#`]/g,'').trim();return t.length>900?t.slice(0,900)+'…':t};
+  const tm=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+  try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:tm(20000),body:JSON.stringify({model:'openai',private:true,messages:[{role:'system',content:aiSys()},...hist,{role:'user',content:q}]})});
+    if(r.ok){const j=await r.json(),t=clean(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);if(t)return t}}catch(e){}
+  try{const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(q)+'?model=openai&private=true&system='+encodeURIComponent(aiSys()),{signal:tm(20000)});if(r.ok){const t=clean(await r.text());if(t)return t}}catch(e){}
+  return null}
 const SUG=['Что сегодня?','Сколько калорий?','Болят мышцы','Как прибавлять вес?','Какие есть программы?'];
 const RULES2=[
 [/^(привет|здравств|хай|йо|ку|добр)/,()=>'Привет! Как ты сегодня — бодрый или так себе?'],
@@ -755,18 +773,20 @@ function answer2(q){q=q.toLowerCase().trim();
   const exId=/(вес|кг|сколько|техник|как делать|правильно)/.test(q)&&findEx(q);
   if(exId){const e=EX[exId],w=workW(exId),s=scheme(exId);return `${e.n}: ${s.sets}×${s.reps}${w?', рабочий вес '+w.txt:''}. Качает: ${e.m.join(', ')}. Главное в технике: ${e.st[2]}`}
   for(const [re,fn] of RULES2)if(re.test(q))return fn();
-  const ex=findEx(q);if(ex){const e=EX[ex];return `${e.n}. Совет: ${e.tip}`}
-  return 'Пока я понимаю простые вопросы — про тренировку на сегодня или завтра, калории, белок, воду, сон, боль в мышцах, прогресс, кардио, программы и веса в упражнениях. Попробуй спросить по-другому.'}
+  return 'Сейчас не могу подключиться к ИИ, поэтому отвечаю по шпаргалке. Я понимаю вопросы про тренировку на сегодня или завтра, калории, белок, воду, сон, боль в мышцах, прогресс, кардио, программы и веса в упражнениях. Попробуй спросить по-другому.'}
 function chatPush(from,t){S.chat=S.chat||[];S.chat.push({f:from,t});S.chat=S.chat.slice(-60);save()}
 function renderCoach(){S.chat=S.chat||[];const tk=key(today());
   if(S.chatDay!==tk){S.chatDay=tk;chatPush('g',`Привет${S.chat.length?' снова':''}! Как ты сегодня?`)}
   const last=S.chat[S.chat.length-1];
   scr.innerHTML=`<div class="chat" id="chat">${S.chat.map(m=>m.f==='g'?`<div class="msg g">${MASCOT}<div class="bub">${esc(m.t).replace(/\n/g,'<br>')}</div></div>`:`<div class="msg u"><div class="bub">${esc(m.t)}</div></div>`).join('')}</div>
   <div class="chips2">${(last&&/как ты/i.test(last.t)?['Отлично 💪','Нормально','Устал','Что-то болит']:SUG).map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x.replace(' 💪',''))}</button>`).join('')}</div>
+  ${aiBusy?`<div class="msg g">${MASCOT}<div class="bub typing">Гирик думает<span>.</span><span>.</span><span>.</span></div></div>`:''}
   <form class="cin" id="cin"><input id="cq" placeholder="Спроси Гирика…" autocomplete="off" enterkeyhint="send" aria-label="Вопрос"><button class="btn" aria-label="Отправить">↑</button></form>`;
   scr.scrollTop=scr.scrollHeight;
-  const ask=q=>{q=q.replace(' 💪','').trim();if(!q)return;chatPush('u',q);chatPush('g',answer2(q));renderCoach()};
-  scr.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+  const ask=(q,quick)=>{q=q.replace(' 💪','').trim();if(!q||aiBusy)return;chatPush('u',q);
+    if(quick){chatPush('g',answer2(q));renderCoach();return}
+    aiBusy=true;renderCoach();aiAnswer(q).then(a=>{aiBusy=false;chatPush('g',a||answer2(q));renderCoach()})};
+  scr.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q,true));
   $('cin').onsubmit=e=>{e.preventDefault();ask($('cq').value)}}
 
 /* ================= роутинг ================= */
