@@ -5,12 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ff5a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Подход">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Подход"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <title>Подход — тренировки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
@@ -618,7 +613,7 @@ function renderEx(id){const e=EX[id];if(!e){location.hash='program';return}const
   scr.innerHTML=`<div class="stage"><svg id="anim" viewBox="0 -4 120 94" role="img" aria-label="Анимация: ${e.n}"></svg><button class="play" id="play" aria-label="Пауза">❚❚</button></div>
   <h1 style="margin-top:16px">${e.n}</h1>
   <div class="mus">${e.m.map(m=>`<span class="mu p">${m}</span>`).join('')}${e.m2.map(m=>`<span class="mu">${m}</span>`).join('')}</div>
-  <p class="note" style="margin:-4px 0 0">${id==='squat'?'Кадры сгенерированы ИИ.':'Фото: открытая база free-exercise-db, фон и подсветку мышц сделала нейросеть.'} Красным — что качает, бледно-красным и серым — что помогает.</p>
+  <p class="note" style="margin:-4px 0 0">Иллюстрации: Everkinetic (CC BY-SA 4.0), мышцы подсвечены вручную. Красным — что качает, бледно-красным и серым — что помогает.</p>
   <div class="big"><div><b>${s.sets}</b><span>подхода</span></div><div><b>${s.reps}</b><span>${e.hold?'удержание':'повторений'}</span></div><div><b>${s.rest}</b><span>отдых</span></div></div>
   <div id="wcard"></div>
   ${slotOk?`<button class="btn ghost sbtn" id="swx">${SWAPI} Сменить упражнение</button>`:''}
@@ -856,6 +851,6 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.prev
 route();if(S.profile)setTimeout(checkMissed,900);
 }
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </body>
 </html>
