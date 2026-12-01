@@ -119,7 +119,7 @@ input[type=time]{display:block;margin:34px auto 18px;font:600 48px Unbounded,san
 .stage svg{display:block;width:100%;height:auto}
 .thw{position:relative;display:block;width:64px;height:48px}.thw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px}
 .photo{position:relative;aspect-ratio:4/3}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.photo img{opacity:0;transition:opacity .16s linear}.photo img.on{opacity:1}
+.photo img.b{opacity:0;animation:phx 3.6s cubic-bezier(.45,0,.55,1) infinite;will-change:opacity}@keyframes phx{0%,22%{opacity:0}50%,72%{opacity:1}100%{opacity:0}}.stage.paused .photo img.b{animation-play-state:paused}
 .stage .phsw{display:none}.stage.hasph .phsw{display:block;position:absolute;left:10px;bottom:10px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);font-size:13px;font-weight:600}
 .stage.hasph:not(.showsvg) svg{display:none}.stage.hasph.showsvg .photo{display:none}
 .play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:16px}
@@ -626,10 +626,8 @@ function renderEx(id){const e=EX[id];if(!e){location.hash='program';return}const
   <div class="card"><h3>Частые ошибки</h3><ul class="bad">${e.er.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   <div class="card" style="background:var(--accs);border-color:transparent"><h3>Для лучшей нагрузки</h3><p style="margin:6px 0 0">${e.tip}</p></div></div>`;
   const a=animate($('anim'),id),pb=$('play');
-  if(e.img){const st=document.querySelector('.stage'),ph=document.createElement('div');ph.className='photo';ph.innerHTML=[0,1,2,3,4].map(i=>`<img src="ex/${id}_${i}.webp" alt="${i?'':'Техника: '+e.n}"${i?'':' class="on"'}>`).join('');
-    const ims=[...ph.querySelectorAll('img')];let n=0;ims.forEach(i=>{i.onload=()=>{if(++n===5){st.insertBefore(ph,st.firstChild);st.classList.add('hasph');setTimeout(flip,hold[0])}}});
-    const seq=[0,1,2,3,4,3,2,1],hold=[900,260,260,260,800,260,260,260];let k=0;
-    const flip=()=>{if(!ph.isConnected)return;if(!st.classList.contains('paused')){k=(k+1)%seq.length;ims.forEach((im,i)=>im.classList.toggle('on',i===seq[k]))}setTimeout(flip,hold[k])};
+  if(e.img){const st=document.querySelector('.stage'),ph=document.createElement('div');ph.className='photo';ph.innerHTML=`<img src="${e.img[0]}" alt="Техника: ${e.n}"><img class="b" src="${e.img[1]}" alt="">`;
+    let n=0;ph.querySelectorAll('img').forEach(i=>{i.onload=()=>{if(++n===2){st.insertBefore(ph,st.firstChild);st.classList.add('hasph')}}});
     const t=document.createElement('button');t.className='phsw';t.textContent='Схема';t.onclick=()=>{st.classList.toggle('showsvg');t.textContent=st.classList.contains('showsvg')?'Анимация':'Схема'};st.appendChild(t)}
   if(reduce){pb.textContent='▶';pb.setAttribute('aria-label','Запустить')}
   pb.onclick=()=>{const p=a.toggle();document.querySelector('.stage').classList.toggle('paused',p);pb.textContent=p?'▶':'❚❚';pb.setAttribute('aria-label',p?'Запустить':'Пауза')};
