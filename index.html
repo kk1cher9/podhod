@@ -734,10 +734,13 @@ function dayTxt(d,label){const tp=tplFor(d);if(!tp)return `${label} по пла�
 let aiBusy=false,aiNext=0;
 function aiSys(){const p=S.profile,n=nums(),tp=tplFor(today());
   return `Ты Гирик — весёлая гиря-маскот, простой фитнес-тренер в приложении «Подход». Отвечай по-русски, коротко (2–5 предложений), дружелюбно, без markdown. Пользователь: ${p.sex==='f'?'женщина':'мужчина'}, ${p.age} лет, ${p.height} см, ${p.weight} кг, цель «${GOALN[p.goal]}», ${p.days} тренировки в неделю, опыт: ${p.level==='new'?'новичок':'тренируется'}. Норма: ~${n.kcal} ккал, ${n.prot} г белка. Сегодня: ${tp?T[tp][0]+' — '+T[tp][1].map(i=>EX[i].n).join(', '):'день отдыха'}. Не ставь диагнозов: при острой боли, боли в суставе или травме советуй прекратить и обратиться к врачу. Не советуй препараты и стероиды. Если вопрос не про спорт, здоровье или питание — шутливо верни разговор к тренировкам.`}
-async function aiAnswer(q){const wait=aiNext-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,Math.min(wait,16000)));aiNext=Date.now()+15500;
+async function aiAnswer(q){
   const hist=(S.chat||[]).slice(-7,-1).map(m=>({role:m.f==='u'?'user':'assistant',content:m.t}));
   const clean=t=>{t=String(t||'').split('\n').filter(l=>!/pollinations|sponsor|🌸|ad\b/i.test(l)).join('\n').replace(/[*#`]/g,'').trim();return t.length>900?t.slice(0,900)+'…':t};
   const tm=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:tm(25000),body:JSON.stringify({system:aiSys(),messages:[...hist,{role:'user',content:q}]})});
+    if(r.ok){const j=await r.json(),t=clean(j.text);if(t){aiNext=0;return t}}}catch(e){}
+  {const wait=aiNext-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,Math.min(wait,16000)));aiNext=Date.now()+15500}
   try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:tm(20000),body:JSON.stringify({model:'openai',private:true,messages:[{role:'system',content:aiSys()},...hist,{role:'user',content:q}]})});
     if(r.ok){const j=await r.json(),t=clean(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);if(t)return t}}catch(e){}
   try{const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(q)+'?model=openai&private=true&system='+encodeURIComponent(aiSys()),{signal:tm(20000)});if(r.ok){const t=clean(await r.text());if(t)return t}}catch(e){}
